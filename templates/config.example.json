@@ -1,0 +1,55 @@
+{
+  "searches": [
+    {
+      "name": "ai-ml-internships",
+      "active": true,
+      "roles": ["ML Engineer Intern", "AI Engineer Intern", "Data Science Intern"],
+      "employment_types": ["internship"],
+      "level": "student",
+      "locations": ["Bangalore", "Hyderabad", "Remote (India)"],
+      "work_mode": ["remote", "hybrid", "onsite"],
+      "min_pay": "15000 INR/month",
+      "must_have_skills": ["Python"],
+      "nice_to_have_skills": ["PyTorch", "LLMs", "SQL"],
+      "industries": [],
+      "company_types": ["startup", "product"]
+    }
+  ],
+  "sources": {
+    "ats_watchlist": [
+      {"company": "Example Co", "ats": "lever", "slug": "example"}
+    ],
+    "boards": [
+      "startup.jobs",
+      "wellfound.com/jobs",
+      "in.linkedin.com/jobs",
+      "naukri.com",
+      "internshala.com"
+    ],
+    "career_pages": [],
+    "custom": []
+  },
+  "exclude_companies": [],
+  "limits": {
+    "max_sources_per_run": 8,
+    "max_new_jobs_per_run": 40,
+    "daily_shortlist": 10,
+    "max_prepared_per_day": 5
+  },
+  "schedule": {
+    "enabled": false,
+    "frequency": "daily",
+    "time": "07:30",
+    "timezone": "Asia/Kolkata",
+    "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "how": ""
+  },
+  "notify": {
+    "channels": []
+  },
+  "resume": {
+    "template": "",
+    "include_gpa": true,
+    "cover_letter": "when asked"
+  }
+}

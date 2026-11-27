@@ -1,0 +1,79 @@
+% One-page, single-column, ATS-friendly resume.
+% Works with tectonic, pdflatex and xelatex.
+% Keep the two \typeout lines at the end: jh.py build reads them to check pages and fill.
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \input{glyphtounicode}\pdfgentounicode=1 % copyable, ATS-readable text
+\fi
+\usepackage{lmodern}
+\usepackage[margin=0.55in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=1.2em, itemsep=1pt, topsep=2pt, parsep=0pt}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{-6pt}\rule{\linewidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+
+% \entry{Left bold}{Right}{Left italic}{Right italic}
+\newcommand{\entry}[4]{%
+  \textbf{#1}\hfill #2\\
+  \textit{#3}\hfill \textit{#4}\par}
+% \project{Name}{Stack}{Link text}{URL}
+\newcommand{\project}[4]{%
+  \textbf{#1} \textbar{} \textit{#2}\hfill \href{#4}{#3}\par}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries FULL NAME}\\[3pt]
+  City, Country \textbar{} +00 00000 00000 \textbar{}
+  \href{mailto:you@example.com}{you@example.com} \textbar{}
+  \href{https://linkedin.com/in/you}{linkedin.com/in/you} \textbar{}
+  \href{https://github.com/you}{github.com/you}
+\end{center}
+
+% Optional: one line specific to this role. Delete if it says nothing specific.
+% \textbf{Summary:} ...
+
+\section{Education}
+\entry{University Name}{City, Country}{B.Tech in Computer Science}{2022 -- 2026}
+\begin{itemize}
+  \item GPA: 0.0/10 \textbar{} Coursework: ...
+\end{itemize}
+
+\section{Experience}
+\entry{Company}{City / Remote}{Role}{Mon 2025 -- Mon 2025}
+\begin{itemize}
+  \item What you built or changed, and the real result.
+  \item ...
+\end{itemize}
+
+\section{Projects}
+\project{Project Name}{Python, FastAPI, PostgreSQL}{github.com/you/project}{https://github.com/you/project}
+\begin{itemize}
+  \item What it does and what you built.
+  \item ...
+\end{itemize}
+
+\section{Skills}
+\textbf{Languages:} ... \\
+\textbf{Frameworks:} ... \\
+\textbf{Tools:} ...
+
+\section{Achievements}
+\begin{itemize}
+  \item ...
+\end{itemize}
+
+\par
+\typeout{JHPAGES \thepage}
+\typeout{JHFILL \the\pagetotal\space\the\pagegoal}
+\end{document}

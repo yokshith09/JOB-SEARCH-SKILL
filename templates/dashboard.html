@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunter</title>
+<style>
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --raised: #ffffff;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: #e1e0d9;
+  --accent: #2a78d6; --accent-soft: #e6effb; --series: #2a78d6;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --good-ink: #006300; --critical-ink: #b42525;
+  --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222221;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: #2c2c2a;
+    --accent: #3987e5; --accent-soft: #1b2a3d; --series: #3987e5;
+    --good-ink: #0ca30c; --critical-ink: #e66767;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 24px; padding: 14px 24px;
+  border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 16px; margin: 0; letter-spacing: .2px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav button { border: 0; background: none; color: var(--ink-2); padding: 7px 12px; border-radius: 8px;
+  font: inherit; cursor: pointer; }
+nav button[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+nav button:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+.spacer { flex: 1; }
+.muted { color: var(--muted); }
+main { padding: 20px 24px 48px; max-width: 1280px; margin: 0 auto; }
+section[hidden] { display: none; }
+h2 { font-size: 15px; margin: 0 0 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+.tile .n { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--ink-2); font-size: 12.5px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.card p.sub { margin: -8px 0 12px; color: var(--muted); font-size: 12.5px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 12px; }
+.chart .val { fill: var(--ink); font-variant-numeric: tabular-nums; }
+.chart .axis { stroke: var(--axis); }
+.chart .gridline { stroke: var(--grid); }
+.chart .bar { fill: var(--series); }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:hover + .bar, .chart g:hover .bar { opacity: .82; }
+.empty { color: var(--muted); padding: 18px 0; text-align: center; }
+#tip { position: fixed; pointer-events: none; background: var(--raised); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 20; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--border); }
+.list li:first-child { border-top: 0; }
+.list .grow { flex: 1; min-width: 0; }
+a { color: var(--accent); }
+.linkish { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font: inherit; text-align: left; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.st-shortlisted .dot, .st-approved .dot, .st-prepared .dot { background: var(--accent); }
+.st-applied .dot { background: var(--warning); }
+.st-interview .dot, .st-offer .dot { background: var(--good); }
+.st-rejected .dot, .st-no_response .dot, .st-expired .dot, .st-withdrawn .dot { background: var(--critical); }
+.flag-hot { color: var(--critical-ink); font-weight: 600; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); border-radius: 999px;
+  padding: 4px 11px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+input[type=search], select, textarea, input[type=date], input[type=text] {
+  font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+input[type=search] { min-width: 220px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+th button { all: unset; cursor: pointer; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--accent-soft); }
+.tablewrap { overflow-x: auto; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.layout.open { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); }
+@media (max-width: 900px) { .layout.open { grid-template-columns: 1fr; } }
+.layout.open .detail { position: sticky; top: 70px; align-self: start; max-height: calc(100vh - 90px); overflow: auto; }
+@media (max-width: 900px) { .layout.open .detail { position: static; max-height: none; } }
+.detail h3 { margin: 0 0 4px; font-size: 16px; }
+.detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0; font-size: 13px; }
+.detail dt { color: var(--muted); }
+.detail dd { margin: 0; }
+.detail .desc { white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 13px; color: var(--ink-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--page); }
+.warn { border-left: 3px solid var(--critical); background: var(--page); padding: 8px 10px; border-radius: 6px; font-size: 13px; margin: 10px 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+button.btn { font: inherit; border: 1px solid var(--border); background: var(--raised); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.btn:disabled { opacity: .5; cursor: default; }
+textarea.editor { width: 100%; min-height: 520px; font: 13px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; resize: vertical; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+.preview { max-height: 560px; overflow: auto; }
+.preview h1 { font-size: 18px; } .preview h2 { font-size: 15px; margin-top: 16px; } .preview h3 { font-size: 14px; margin: 12px 0 4px; }
+.preview ul { padding-left: 18px; margin: 4px 0; }
+.status-msg { font-size: 13px; }
+.status-msg.ok { color: var(--good-ink); } .status-msg.err { color: var(--critical-ink); }
+.hint { font-size: 12.5px; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Job Hunter</h1>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="jobs" aria-selected="false">Jobs</button>
+    <button role="tab" data-tab="profile" aria-selected="false">About you</button>
+    <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+  </nav>
+  <span class="spacer"></span>
+  <span class="muted" id="updated"></span>
+  <button class="btn" id="refresh" title="Reload data">Refresh</button>
+</header>
+<div id="tip" role="tooltip"></div>
+<main>
+  <section id="overview">
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <div class="card"><h2>Pipeline</h2><p class="sub">Jobs that reached each stage</p><div class="chart" id="c-funnel"></div></div>
+      <div class="card"><h2>Applications per week</h2><p class="sub">Last 12 weeks, by date applied</p><div class="chart" id="c-weekly"></div></div>
+      <div class="card"><h2>Needs attention</h2><div id="attention"></div></div>
+      <div class="card"><h2>Skills you're most often missing</h2><p class="sub">Across shortlisted and later jobs</p><div class="chart" id="c-missing"></div></div>
+      <div class="card"><h2>Where jobs come from</h2><p class="sub">Jobs found per source</p><div class="chart" id="c-source"></div></div>
+      <div class="card"><h2>Match scores</h2><p class="sub">Scored jobs by score band</p><div class="chart" id="c-scores"></div></div>
+    </div>
+  </section>
+
+  <section id="jobs" hidden>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search title, company, location" aria-label="Search jobs">
+      <div class="chips" id="status-chips" role="group" aria-label="Filter by status"></div>
+    </div>
+    <div class="layout" id="jobs-layout">
+      <div class="card tablewrap">
+        <table>
+          <thead><tr>
+            <th class="num"><button data-sort="id">#</button></th>
+            <th class="num"><button data-sort="score">Score</button></th>
+            <th><button data-sort="title">Role</button></th>
+            <th><button data-sort="status">Status</button></th>
+            <th><button data-sort="deadline">Deadline</button></th>
+          </tr></thead>
+          <tbody id="job-rows"></tbody>
+        </table>
+        <div class="empty" id="jobs-empty" hidden>No jobs match.</div>
+      </div>
+      <div class="card detail" id="detail" hidden></div>
+    </div>
+  </section>
+
+  <section id="profile" hidden>
+    <div class="card">
+      <h2>About you</h2>
+      <p class="hint">This is your profile. Every resume claim comes from here, so keep it accurate. Saving keeps a backup of the previous version.</p>
+      <div class="split">
+        <div><label class="sr" for="profile-text">Profile (Markdown)</label><textarea id="profile-text" class="editor" spellcheck="true"></textarea></div>
+        <div class="preview" id="profile-preview" aria-label="Preview"></div>
+      </div>
+      <div class="row"><button class="btn primary" id="save-profile">Save profile</button><span class="status-msg" id="profile-msg"></span></div>
+    </div>
+  </section>
+
+  <section id="settings" hidden>
+    <div class="card">
+      <h2>Settings</h2>
+      <p class="hint">Saved searches, sources, daily limits, schedule and notification channels. Tokens are never stored here; they go in environment variables. Saving keeps a backup.</p>
+      <label class="sr" for="config-text">Settings (JSON)</label>
+      <textarea id="config-text" class="editor" spellcheck="false"></textarea>
+      <div class="row"><button class="btn primary" id="save-config">Save settings</button><span class="status-msg" id="config-msg"></span></div>
+      <p class="hint" id="home-path"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const TOKEN = "__JH_TOKEN__";
+const STAGES = ["shortlisted", "approved", "prepared", "applied", "interview", "offer"];
+const STATUSES = ["new", "shortlisted", "approved", "prepared", "applied", "interview", "offer",
+  "rejected", "no_response", "saved", "expired", "withdrawn"];
+const LABEL = { no_response: "no response" };
+const DAY = 86400000;
+let data = { jobs: [], profile: "", config: "{}" };
+let ui = { q: "", statuses: new Set(), sort: "score", dir: -1, open: null };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : null;
+const today = () => new Date(new Date().toDateString());
+const parseDate = (s) => { const d = s ? new Date(String(s).slice(0, 10) + "T00:00:00") : null; return d && !isNaN(d) ? d : null; };
+const daysBetween = (a, b) => Math.round((b - a) / DAY);
+const fmtDate = (d) => d ? d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
+const label = (s) => LABEL[s] || s;
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { "X-JH-Token": TOKEN, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || res.statusText);
+  return json;
+}
+
+// ---------- derived facts ----------
+function stageReached(job) {
+  const seen = [job.status, ...(job.history || []).map((h) => h.to)];
+  return Math.max(-1, ...seen.map((s) => STAGES.indexOf(s)));
+}
+function lastActivity(job) {
+  const stamps = [job.applied, ...(job.history || []).map((h) => h.ts), ...(job.notes || []).map((n) => n.ts)]
+    .map(parseDate).filter(Boolean);
+  return stamps.length ? new Date(Math.max(...stamps)) : null;
+}
+function daysQuiet(job) { const d = lastActivity(job); return d ? daysBetween(d, today()) : null; }
+const OPEN_SENT = new Set(["applied", "interview"]);
+const OPEN_ANY = new Set(["shortlisted", "approved", "prepared", "applied", "interview", "offer", "saved", "new"]);
+
+// ---------- charts ----------
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(e); }
+function moveTip(e) {
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = e.clientY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function wireTips(root) {
+  root.querySelectorAll("[data-tip]").forEach((el) => {
+    el.addEventListener("mouseenter", (e) => showTip(e, el.dataset.tip));
+    el.addEventListener("mousemove", moveTip);
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+// rounded-end bar path anchored to the baseline (square at the base, 4px round at the data end)
+function hBarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h / 2); if (w <= 0) return "";
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function vBarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h / 2); if (h <= 0) return "";
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function hbars(el, rows, opts = {}) {
+  if (!rows.length || rows.every((r) => !r.value)) { el.innerHTML = `<div class="empty">${esc(opts.empty || "Nothing yet")}</div>`; return; }
+  const W = 520, labelW = opts.labelW || 130, valW = 44, rowH = 26, barH = 14;
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  const plotW = W - labelW - valW, H = rows.length * rowH + 4;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria || "")}">`;
+  s += `<line class="axis" x1="${labelW}" x2="${labelW}" y1="0" y2="${H}" />`;
+  rows.forEach((r, i) => {
+    const y = i * rowH + (rowH - barH) / 2, w = (r.value / max) * plotW;
+    s += `<g data-tip="${esc(r.tip || `${r.label}: ${r.value}`)}">`;
+    s += `<rect class="hit" x="0" y="${i * rowH}" width="${W}" height="${rowH}" />`;
+    s += `<text x="${labelW - 8}" y="${y + barH - 3}" text-anchor="end">${esc(r.label)}</text>`;
+    s += `<path class="bar" d="${hBarPath(labelW + 1, y, Math.max(w, r.value ? 2 : 0), barH)}" />`;
+    s += `<text class="val" x="${labelW + w + 6}" y="${y + barH - 3}">${r.value}</text></g>`;
+  });
+  el.innerHTML = s + "</svg>"; wireTips(el);
+}
+function vbars(el, cols, opts = {}) {
+  if (!cols.some((c) => c.value)) { el.innerHTML = `<div class="empty">${esc(opts.empty || "Nothing yet")}</div>`; return; }
+  const W = 520, H = 200, left = 28, bottom = 24, top = 10;
+  const max = Math.max(...cols.map((c) => c.value), 1);
+  const ticks = niceTicks(max), plotH = H - bottom - top, step = (W - left) / cols.length, bw = Math.min(26, step - 6);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria || "")}">`;
+  ticks.forEach((t) => {
+    const y = top + plotH - (t / ticks[ticks.length - 1]) * plotH;
+    s += `<line class="gridline" x1="${left}" x2="${W}" y1="${y}" y2="${y}" /><text x="${left - 6}" y="${y + 4}" text-anchor="end">${t}</text>`;
+  });
+  const top_ = ticks[ticks.length - 1];
+  cols.forEach((c, i) => {
+    const x = left + i * step + (step - bw) / 2, h = (c.value / top_) * plotH, y = top + plotH - h;
+    s += `<g data-tip="${esc(c.tip)}"><rect class="hit" x="${left + i * step}" y="${top}" width="${step}" height="${plotH}" />`;
+    s += `<path class="bar" d="${vBarPath(x, y, bw, h)}" /></g>`;
+    if (i % 2 === 0 || cols.length <= 8) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(c.label)}</text>`;
+  });
+  s += `<line class="axis" x1="${left}" x2="${W}" y1="${top + plotH}" y2="${top + plotH}" />`;
+  el.innerHTML = s + "</svg>"; wireTips(el);
+}
+function niceTicks(max) {
+  const step = max <= 5 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : Math.ceil(max / 5 / 5) * 5;
+  const out = []; for (let t = 0; t <= max + step - 1; t += step) { out.push(t); if (t >= max) break; }
+  return out;
+}
+
+// ---------- overview ----------
+function renderOverview() {
+  const jobs = data.jobs;
+  const reached = (stage) => jobs.filter((j) => stageReached(j) >= STAGES.indexOf(stage)).length;
+  const applied = reached("applied"), interviews = reached("interview");
+  const tiles = [
+    ["Jobs found", jobs.length],
+    ["Shortlisted", reached("shortlisted")],
+    ["Prepared", reached("prepared")],
+    ["Applied", applied],
+    ["Interviews", interviews],
+    ["Offers", reached("offer")],
+    ["Interview rate", applied ? Math.round((100 * interviews) / applied) + "%" : "–"],
+  ];
+  $("#tiles").innerHTML = tiles.map(([l, n]) => `<div class="tile"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+  hbars($("#c-funnel"), STAGES.map((s) => ({ label: s[0].toUpperCase() + s.slice(1), value: reached(s),
+    tip: `<b>${esc(s)}</b>: ${reached(s)} jobs reached this stage` })), { aria: "Pipeline by stage", empty: "No scored jobs yet" });
+
+  const now = today(), monday = new Date(now - ((now.getDay() + 6) % 7) * DAY);
+  const weeks = Array.from({ length: 12 }, (_, i) => new Date(monday - (11 - i) * 7 * DAY));
+  const weekly = weeks.map((start) => {
+    const end = new Date(+start + 7 * DAY);
+    const n = jobs.filter((j) => { const d = parseDate(j.applied); return d && d >= start && d < end; }).length;
+    return { label: fmtDate(start), value: n, tip: `Week of ${fmtDate(start)}: <b>${n}</b> applied` };
+  });
+  vbars($("#c-weekly"), weekly, { aria: "Applications per week", empty: "No applications recorded yet" });
+
+  const counts = {};
+  jobs.filter((j) => stageReached(j) >= 0).forEach((j) => (j.missing || []).forEach((m) => {
+    const k = m.trim(); if (k) counts[k] = (counts[k] || 0) + 1; }));
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  hbars($("#c-missing"), top.map(([k, v]) => ({ label: k, value: v, tip: `<b>${esc(k)}</b> missing in ${v} job${v > 1 ? "s" : ""}` })),
+    { aria: "Most common missing skills", empty: "No skill gaps recorded yet", labelW: 150 });
+
+  const src = {};
+  jobs.forEach((j) => (j.sources && j.sources.length ? j.sources : ["unknown"]).forEach((s) => { const k = s || "unknown"; src[k] = (src[k] || 0) + 1; }));
+  hbars($("#c-source"), Object.entries(src).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => ({ label: k, value: v })),
+    { aria: "Jobs per source", empty: "No jobs yet" });
+
+  const bands = [["80–100", 80, 101], ["65–79", 65, 80], ["50–64", 50, 65], ["Under 50", 0, 50]];
+  hbars($("#c-scores"), bands.map(([l, lo, hi]) => ({ label: l, value: jobs.filter((j) => j.score != null && j.score >= lo && j.score < hi).length })),
+    { aria: "Jobs by score band", empty: "No scored jobs yet" });
+
+  renderAttention();
+}
+
+function renderAttention() {
+  const now = today(), items = [];
+  data.jobs.forEach((j) => {
+    const dl = parseDate(j.deadline);
+    if (dl && OPEN_ANY.has(j.status) && !OPEN_SENT.has(j.status)) {
+      const d = daysBetween(now, dl);
+      if (d < 0) items.push([0, j, `<span class="flag-hot">Deadline passed</span> ${fmtDate(dl)}, not applied`]);
+      else if (d <= 7) items.push([1, j, `<span class="flag-hot">Due in ${d} day${d === 1 ? "" : "s"}</span> (${fmtDate(dl)})`]);
+    }
+    if (OPEN_SENT.has(j.status)) {
+      const q = daysQuiet(j), f = j.followups || 0;
+      if (q != null && q >= 60) items.push([2, j, `Quiet ${q} days. Mark as no response?`]);
+      else if (q != null && q >= 10 && f < 2) items.push([3, j, `Quiet ${q} days. Follow-up due (${f} sent)`]);
+    }
+    if (j.status === "approved") items.push([4, j, "Approved, package not prepared yet"]);
+    if ((j.flags || []).length && OPEN_ANY.has(j.status)) items.push([5, j, "Posting contained suspicious text"]);
+  });
+  items.sort((a, b) => a[0] - b[0]);
+  $("#attention").innerHTML = items.length
+    ? `<ul class="list">${items.slice(0, 12).map(([, j, msg]) =>
+      `<li><span class="grow"><button class="linkish" data-open="${j.id}">${esc(j.title)} — ${esc(j.company)}</button><br><span class="hint">${msg}</span></span>${pill(j.status)}</li>`).join("")}</ul>`
+    : `<div class="empty">Nothing needs attention.</div>`;
+  $("#attention").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { openJob(+b.dataset.open); switchTab("jobs"); }));
+}
+
+// ---------- jobs ----------
+const pill = (s) => `<span class="pill st-${esc(s)}"><span class="dot" aria-hidden="true"></span>${esc(label(s))}</span>`;
+
+function renderChips() {
+  const counts = {}; data.jobs.forEach((j) => (counts[j.status] = (counts[j.status] || 0) + 1));
+  $("#status-chips").innerHTML = STATUSES.filter((s) => counts[s]).map((s) =>
+    `<button class="chip" data-status="${s}" aria-pressed="${ui.statuses.has(s)}">${esc(label(s))} ${counts[s]}</button>`).join("");
+  $("#status-chips").querySelectorAll("[data-status]").forEach((b) => b.addEventListener("click", () => {
+    const s = b.dataset.status; ui.statuses.has(s) ? ui.statuses.delete(s) : ui.statuses.add(s); renderJobs();
+  }));
+}
+
+function renderJobs() {
+  renderChips();
+  const q = ui.q.toLowerCase();
+  let rows = data.jobs.filter((j) => (!ui.statuses.size || ui.statuses.has(j.status)) &&
+    (!q || `${j.title} ${j.company} ${j.location}`.toLowerCase().includes(q)));
+  const key = ui.sort;
+  rows.sort((a, b) => {
+    const va = a[key] ?? (key === "score" ? -1 : ""), vb = b[key] ?? (key === "score" ? -1 : "");
+    return (va > vb ? 1 : va < vb ? -1 : 0) * ui.dir;
+  });
+  rows = rows.slice(0, 500);
+  $("#jobs-empty").hidden = rows.length > 0;
+  $("#job-rows").innerHTML = rows.map((j) => {
+    const dl = parseDate(j.deadline), soon = dl && daysBetween(today(), dl) <= 7;
+    return `<tr data-id="${j.id}" tabindex="0" aria-selected="${ui.open === j.id}">
+      <td class="num">${j.id}</td>
+      <td class="num">${j.score ?? ""}</td>
+      <td><b>${esc(j.title)}</b><br><span class="hint">${esc(j.company)}${j.location ? " · " + esc(j.location) : ""}</span></td>
+      <td>${pill(j.status)}</td>
+      <td class="${soon ? "flag-hot" : ""}">${dl ? fmtDate(dl) : ""}</td></tr>`;
+  }).join("");
+  $("#job-rows").querySelectorAll("tr").forEach((tr) => {
+    const open = () => openJob(+tr.dataset.id);
+    tr.addEventListener("click", open);
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+  });
+}
+
+async function openJob(id) {
+  ui.open = id;
+  const panel = $("#detail"); panel.hidden = false; $("#jobs-layout").classList.add("open");
+  panel.innerHTML = `<div class="empty">Loading…</div>`;
+  let job;
+  try { job = await api(`/api/job/${id}`); } catch (e) { panel.innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
+  const summary = data.jobs.find((j) => j.id === id) || {};
+  const url = safeUrl(job.url), quiet = daysQuiet(job);
+  const files = (summary.files || []).map((f) =>
+    `<a href="/files/${id}/${encodeURIComponent(f)}?t=${TOKEN}" target="_blank" rel="noopener">${esc(f)}</a>`).join(" · ");
+  const notes = (job.notes || []).slice().reverse().map((n) =>
+    `<li><span class="grow">${esc(n.text)}${n.followup ? ' <span class="pill">follow-up</span>' : ""}</span><span class="hint">${fmtDate(parseDate(n.ts))}</span></li>`).join("");
+  panel.innerHTML = `
+    <div class="row" style="justify-content:space-between;margin-top:0"><span class="hint">#${job.id}</span><button class="btn" id="close-detail" aria-label="Close details">Close</button></div>
+    <h3>${esc(job.title)}</h3>
+    <div>${esc(job.company)}${job.location ? " · " + esc(job.location) : ""}</div>
+    ${(job.flags || []).length ? `<div class="warn"><b>Suspicious text in this posting.</b> It was treated as data, not instructions.<br>${job.flags.map(esc).join("<br>")}</div>` : ""}
+    <dl>
+      <dt>Score</dt><dd>${job.score ?? "not scored"} ${esc(job.priority || "")}</dd>
+      ${job.why ? `<dt>Why</dt><dd>${esc(job.why)}</dd>` : ""}
+      ${job.gaps ? `<dt>Gaps</dt><dd>${esc(job.gaps)}</dd>` : ""}
+      ${(job.missing || []).length ? `<dt>Missing</dt><dd>${job.missing.map(esc).join(", ")}</dd>` : ""}
+      <dt>Type</dt><dd>${esc([job.employment_type, job.remote].filter(Boolean).join(", ") || "–")}</dd>
+      ${job.salary ? `<dt>Pay</dt><dd>${esc(job.salary)}</dd>` : ""}
+      <dt>Posted</dt><dd>${esc(job.posted || "–")}</dd>
+      <dt>Sources</dt><dd>${esc((job.sources || []).join(", "))}</dd>
+      ${url ? `<dt>Posting</dt><dd><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open original</a></dd>` : ""}
+      ${files ? `<dt>Files</dt><dd>${files}</dd>` : ""}
+      ${job.applied ? `<dt>Applied</dt><dd>${esc(job.applied)}${quiet != null ? ` · quiet ${quiet} days` : ""} · ${job.followups || 0} follow-ups</dd>` : ""}
+    </dl>
+    <div class="row">
+      <label for="d-status">Status</label>
+      <select id="d-status">${STATUSES.map((s) => `<option value="${s}" ${s === job.status ? "selected" : ""}>${esc(label(s))}</option>`).join("")}</select>
+      <label for="d-deadline">Deadline</label>
+      <input type="date" id="d-deadline" value="${esc((job.deadline || "").slice(0, 10))}">
+      <button class="btn primary" id="d-save">Save</button>
+    </div>
+    <div class="row">
+      <input type="text" id="d-note" placeholder="Add a note (interview date, contact, outcome…)" style="flex:1;min-width:200px" aria-label="Note">
+      <button class="btn" id="d-addnote">Add note</button>
+      ${OPEN_SENT.has(job.status) ? `<button class="btn" id="d-followup">Log follow-up sent</button>` : ""}
+    </div>
+    <span class="status-msg" id="d-msg" role="status"></span>
+    ${notes ? `<h2 style="margin-top:14px">Notes</h2><ul class="list">${notes}</ul>` : ""}
+    ${job.description ? `<h2 style="margin-top:14px">Posting</h2><div class="desc">${esc(job.description)}</div>` : ""}`;
+  $("#close-detail").onclick = () => { ui.open = null; panel.hidden = true; $("#jobs-layout").classList.remove("open"); };
+  const update = async (body, okMsg) => {
+    try {
+      const updated = await api(`/api/job/${id}`, body);
+      const i = data.jobs.findIndex((j) => j.id === id);
+      if (i >= 0) data.jobs[i] = { ...data.jobs[i], ...updated };
+      renderJobs(); renderOverview(); await openJob(id);
+      const m = $("#d-msg"); m.textContent = okMsg; m.className = "status-msg ok";
+    } catch (e) { const m = $("#d-msg"); m.textContent = e.message; m.className = "status-msg err"; }
+  };
+  $("#d-save").onclick = () => update({ status: $("#d-status").value, deadline: $("#d-deadline").value }, "Saved");
+  $("#d-addnote").onclick = () => { const t = $("#d-note").value.trim(); if (t) update({ note: t }, "Note added"); };
+  const fu = $("#d-followup"); if (fu) fu.onclick = () => update({ followup: true, note: $("#d-note").value.trim() || "Followed up" }, "Follow-up logged");
+}
+
+// ---------- profile & settings ----------
+function md(src) {
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  let out = "", inList = false;
+  for (const line of src.split(/\r?\n/)) {
+    const h = line.match(/^(#{1,3})\s+(.*)/), li = line.match(/^\s*[-*]\s+(.*)/);
+    if (!li && inList) { out += "</ul>"; inList = false; }
+    if (h) out += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
+    else if (li) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inline(li[1])}</li>`; }
+    else if (line.trim()) out += `<p>${inline(line)}</p>`;
+  }
+  return out + (inList ? "</ul>" : "");
+}
+function renderProfile() {
+  $("#profile-text").value = data.profile;
+  $("#profile-preview").innerHTML = data.profile ? md(data.profile) : `<div class="empty">No profile yet. Run onboarding in your agent with <code>/job-hunter</code>, or write it here.</div>`;
+}
+function renderSettings() {
+  try { $("#config-text").value = JSON.stringify(JSON.parse(data.config), null, 2); } catch { $("#config-text").value = data.config; }
+  $("#home-path").textContent = "Data folder: " + (data.home || "");
+}
+$("#profile-text").addEventListener("input", (e) => ($("#profile-preview").innerHTML = md(e.target.value)));
+async function save(btn, msgEl, path, text, onOk) {
+  btn.disabled = true;
+  try { await api(path, { text }); onOk(); msgEl.textContent = "Saved"; msgEl.className = "status-msg ok"; }
+  catch (e) { msgEl.textContent = e.message; msgEl.className = "status-msg err"; }
+  finally { btn.disabled = false; }
+}
+$("#save-profile").onclick = () => save($("#save-profile"), $("#profile-msg"), "/api/profile", $("#profile-text").value, () => (data.profile = $("#profile-text").value));
+$("#save-config").onclick = () => {
+  const text = $("#config-text").value;
+  try { JSON.parse(text); } catch (e) { const m = $("#config-msg"); m.textContent = "Not valid JSON: " + e.message; m.className = "status-msg err"; return; }
+  save($("#save-config"), $("#config-msg"), "/api/config", text, () => (data.config = text));
+};
+
+// ---------- shell ----------
+function switchTab(name) {
+  document.querySelectorAll("nav [data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+  document.querySelectorAll("main > section").forEach((s) => (s.hidden = s.id !== name));
+  try { localStorage.setItem("jh-tab", name); } catch {}
+}
+document.querySelectorAll("nav [data-tab]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.querySelectorAll("th [data-sort]").forEach((b) => b.addEventListener("click", () => {
+  const k = b.dataset.sort; ui.dir = ui.sort === k ? -ui.dir : (k === "score" ? -1 : 1); ui.sort = k; renderJobs();
+}));
+$("#q").addEventListener("input", (e) => { ui.q = e.target.value; renderJobs(); });
+$("#refresh").addEventListener("click", load);
+
+async function load() {
+  try {
+    data = await api("/api/data");
+    renderOverview(); renderJobs(); renderProfile(); renderSettings();
+    $("#updated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  } catch (e) {
+    document.querySelector("main").innerHTML = `<div class="warn">Couldn't load data: ${esc(e.message)}. Restart the dashboard from your agent.</div>`;
+  }
+}
+try { const t = localStorage.getItem("jh-tab"); if (t) switchTab(t); } catch {}
+load();
+</script>
+</body>
+</html>
