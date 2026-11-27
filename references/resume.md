@@ -34,7 +34,7 @@
    active voice.
 4. **Build and check.**
    ```
-   python scripts/jh.py build ~/.job-hunter/applications/<id>/resume.tex
+   python scripts/jh.py build ~/.job-hunter/applications/<id>-<Company>-<Role>/<Firstname>_<Lastname>_<Company>_<Role>.tex
    ```
    It compiles the file and prints `pages=<n> fill=<percent>`. The fill check needs these two
    lines just before `\end{document}`; add them when using the user's own template:

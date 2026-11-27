@@ -32,7 +32,7 @@ invent anything about them, and keep all of their data in a local folder they co
 ├── templates/          the user's own resume templates and samples (optional)
 ├── companies/          company research, reused for 30 days
 └── applications/<job-id>/
-    ├── resume.tex  resume.pdf  cover_letter.md  notes.md
+    ├── <Name>_<Company>_<Role>.tex/.pdf  cover_letter.md  notes.md
 ```
 
 Run `jh.py init` first if `~/.job-hunter/` does not exist.
@@ -163,16 +163,28 @@ After approving, offer to prepare the packages straight away.
 
 ## 5. Application package
 
-**Ask before preparing.** After approval, state how many jobs are approved versus today's
-`limits.max_prepared_per_day`, and ask which to prepare now if there are more. Then ask what each
-package should contain (multi-select, one question for the batch):
-- Tailored one-page resume (always included)
-- Match analysis (fit, strong and partial matches, honest gaps)
-- Interview prep (likely questions and answers from the user's projects)
-- Answers to the posting's application questions
-- Cover letter
-Do only the chosen parts; remember the choice in `config.json` as `package_parts` and offer it
-as the default next time.
+**Settings check before preparing.** After approval, show the settings that will be used and
+ask one question. Example:
+
+```
+Ready to prepare 3 of 5 approved jobs (daily limit: 5).
+Current settings:
+  Template:       sample-a-navy.tex (newest in templates/)
+  Projects:       3, from the role table in resume-rules.md
+  Package:        resume + match analysis + interview prep
+  File name:      Firstname_Lastname_Company_Role.pdf
+  Folder:         applications/<id>-<company>-<role>/
+Continue with current settings, reset to defaults, or change something?
+```
+
+- **Continue** uses the settings saved in `config.json` (`package_parts`, limits).
+- **Defaults** are: resume + match analysis, project count from the template, the file name
+  above.
+- **Change** asks only about the item the user wants to change (package parts are a
+  multi-select: resume (always), match analysis, interview prep, application answers, cover
+  letter), then saves the new choice to `config.json` as the current settings.
+If more jobs are approved than the daily limit, ask which to prepare now in the same message.
+Do only the chosen parts.
 
 For each approved job, follow `references/resume.md`:
 
@@ -191,10 +203,13 @@ For each approved job, follow `references/resume.md`:
    - If the page is under 90% full, add bullets to the chosen projects, not another project.
    Never add a skill, Never add a skill,
    metric, date, title or result that isn't in the profile.
-3. Write `applications/<id>/resume.tex` from the user's newest template in
+3. Name everything after the company and role. Folder:
+   `applications/<id>-<Company>-<Role>/`; resume file:
+   `<Firstname>_<Lastname>_<Company>_<Role>.tex` (so the PDF gets the same name). Use letters,
+   digits and `_` only (e.g. `Asha_Rao_Acme_AI_ML_Engineer_Intern.pdf`). Write it from the user's newest template in
    `~/.job-hunter/templates/` (edit content only; keep their margins, font size, packages,
    macros and section order), or from this skill's `templates/resume.tex` if they have none.
-4. Run `jh.py build applications/<id>/resume.tex`. It must report exactly 1 page and a fill of
+4. Run `jh.py build` on that `.tex` file. It must report exactly 1 page and a fill of
    at least 90%. If not, edit and rebuild (up to 5 times), then report what's off.
 5. Check spelling, check every claim against `profile.md`, and list which posting keywords are
    covered and which aren't (and why: the user doesn't have that skill). Show the user any

@@ -459,13 +459,23 @@ def cmd_notify(args):
 
 # ---------- local dashboard ----------
 
+def app_folder(jid):
+    # folders are "<id>" or "<id>-<Company>-<Role>"
+    apps = HOME / "applications"
+    if not apps.is_dir():
+        return None
+    for p in apps.iterdir():
+        if p.is_dir() and (p.name == str(jid) or p.name.startswith(f"{jid}-")):
+            return p
+    return None
+
+
 def dashboard_data():
     db = load_jobs()
-    apps = HOME / "applications"
     jobs = []
     for j in db["jobs"].values():
-        folder = apps / str(j["id"])
-        files = sorted(p.name for p in folder.iterdir() if p.is_file()) if folder.is_dir() else []
+        folder = app_folder(j["id"])
+        files = sorted(p.name for p in folder.iterdir() if p.is_file()) if folder else []
         jobs.append({k: v for k, v in j.items() if k != "description"} | {"files": files})
     profile = HOME / "profile.md"
     config = HOME / "config.json"
@@ -527,7 +537,7 @@ def cmd_dashboard(args):
                 if not self.allowed(given):
                     return self.reply(403, {"error": "forbidden"})
                 parts = [unquote(p) for p in url.path.split("/")[2:]]
-                folder = HOME / "applications" / parts[0] if len(parts) == 2 else None
+                folder = app_folder(parts[0]) if len(parts) == 2 and parts[0].isdigit() else None
                 if not folder or not folder.is_dir() or parts[1] not in os.listdir(folder):
                     return self.reply(404, {"error": "not found"})
                 ctype = {".pdf": "application/pdf"}.get(Path(parts[1]).suffix,
