@@ -115,24 +115,42 @@ flowchart TB
 
 ## 🚀 Install
 
+**One command (any agent):**
+
 ```bash
 npx skills add yokshith09/JOB-SEARCH-SKILL --global
 ```
 
+Add `-a <agent>` to pick one: `claude-code`, `codex`, `antigravity`, `kimi-code-cli`, `cursor`.
+
+### Per agent
+
+| Agent | One command | Manual: copy this repo to |
+|---|---|---|
+| 🟠 **Claude Code** | `npx skills add yokshith09/JOB-SEARCH-SKILL -g -a claude-code` | `~/.claude/skills/job-hunter` |
+| ⚫ **Codex** | `npx skills add yokshith09/JOB-SEARCH-SKILL -g -a codex` | `~/.agents/skills/job-hunter` |
+| 🔵 **Antigravity** | `npx skills add yokshith09/JOB-SEARCH-SKILL -g -a antigravity` | `~/.gemini/antigravity/skills/job-hunter` |
+| 🌙 **Kimi Code CLI** | `npx skills add yokshith09/JOB-SEARCH-SKILL -g -a kimi-code-cli` | `~/.agents/skills/job-hunter` |
+| 🟣 **Cursor** | `npx skills add yokshith09/JOB-SEARCH-SKILL -g -a cursor` | `~/.cursor/skills/job-hunter` |
+
 <details>
-<summary><b>Manual install (Claude Code, Antigravity, others)</b></summary>
+<summary><b>Manual install with git</b></summary>
 
-Copy this folder into your agent's skills folder:
+macOS / Linux:
+```bash
+git clone https://github.com/yokshith09/JOB-SEARCH-SKILL.git ~/.claude/skills/job-hunter
+```
 
-| Agent | Folder |
-|---|---|
-| Claude Code | `~/.claude/skills/job-hunter` |
-| Antigravity | `~/.gemini/antigravity/skills/job-hunter` |
-| Shared (many agents) | `~/.agents/skills/job-hunter` |
+Windows (PowerShell):
+```powershell
+git clone https://github.com/yokshith09/JOB-SEARCH-SKILL.git "$HOME\.claude\skills\job-hunter"
+```
 
-Restart the agent and ask *"what skills do you have?"*
+Swap the folder for your agent from the table above. For a single project instead of all projects, clone into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex, Kimi, Cursor, Antigravity) inside that project.
 
 </details>
+
+**Check it worked:** restart the agent and ask *"what skills do you have?"*, then run `/job-hunter` (or type *"use the job-hunter skill"*).
 
 **Requirements**
 - 🐍 Python 3.9+ (no packages needed)
