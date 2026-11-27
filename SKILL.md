@@ -31,8 +31,9 @@ invent anything about them, and keep all of their data in a local folder they co
 │                       open questions. Read all of it before writing anything.
 ├── templates/          the user's own resume templates and samples (optional)
 ├── companies/          company research, reused for 30 days
-└── applications/<job-id>/
-    ├── <Name>_<Company>_<Role>.tex/.pdf  cover_letter.md  notes.md
+└── applications/<YYYY-MM-DD>-<Day>/      one folder per day, e.g. 2026-11-27-Friday/
+    └── <id>-<Company>-<Role>/
+        ├── <Name>_<Company>_<Role>.tex/.pdf  cover_letter.md  notes.md
 ```
 
 Run `jh.py init` first if `~/.job-hunter/` does not exist.
@@ -173,7 +174,7 @@ Current settings:
   Projects:       3, from the role table in resume-rules.md
   Package:        resume + match analysis + interview prep
   File name:      Firstname_Lastname_Company_Role.pdf
-  Folder:         applications/<id>-<company>-<role>/
+  Folder:         applications/<today's date>-<day>/<id>-<company>-<role>/
 Continue with current settings, reset to defaults, or change something?
 ```
 
@@ -201,16 +202,20 @@ For each approved job, follow `references/resume.md`:
      (say which row and why) and use exactly those projects. Only if no row fits, pick the
      closest ones yourself and tell the user.
    - If the page is under 90% full, add bullets to the chosen projects, not another project.
-   Never add a skill, Never add a skill,
+   Never add a skill,
    metric, date, title or result that isn't in the profile.
-3. Name everything after the company and role. Folder:
-   `applications/<id>-<Company>-<Role>/`; resume file:
-   `<Firstname>_<Lastname>_<Company>_<Role>.tex` (so the PDF gets the same name). Use letters,
-   digits and `_` only (e.g. `Asha_Rao_Acme_AI_ML_Engineer_Intern.pdf`). Write it from the user's newest template in
+3. Create the folder with `jh.py appdir <id> --company "<Company>" --role "<Role>" --name
+   <Firstname>_<Lastname>`. It makes today's day folder
+   (`applications/<YYYY-MM-DD>-<Day>/<id>-<Company>-<Role>/`) and prints the exact resume
+   path to write (e.g. `Asha_Rao_Acme_AI_ML_Engineer_Intern.tex`). Use that path; don't build
+   names yourself. Write it from the user's newest template in
    `~/.job-hunter/templates/` (edit content only; keep their margins, font size, packages,
    macros and section order), or from this skill's `templates/resume.tex` if they have none.
-4. Run `jh.py build` on that `.tex` file. It must report exactly 1 page and a fill of
-   at least 90%. If not, edit and rebuild (up to 5 times), then report what's off.
+4. Run `jh.py build <tex> --projects <N>` (N = the project count from step 2, default 3).
+   It checks: exactly 1 page, fill at least 90%, and exactly N projects. **Never show or hand
+   over a resume until it prints `RESULT: OK`.** On `NEEDS WORK`: too many projects → delete
+   the extra one; fill under 90% → add true bullets or a skill line to the chosen projects
+   (never another project); 2 pages → trim. Rebuild, up to 5 times, then report what's off.
 5. Check spelling, check every claim against `profile.md`, and list which posting keywords are
    covered and which aren't (and why: the user doesn't have that skill). Show the user any
    bullet that fails the interview test in `references/resume.md` before calling it done.

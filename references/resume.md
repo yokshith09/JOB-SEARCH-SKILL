@@ -34,7 +34,7 @@
    active voice.
 4. **Build and check.**
    ```
-   python scripts/jh.py build ~/.job-hunter/applications/<id>-<Company>-<Role>/<Firstname>_<Lastname>_<Company>_<Role>.tex
+   python scripts/jh.py build ~/.job-hunter/applications/<YYYY-MM-DD>-<Day>/<id>-<Company>-<Role>/<Firstname>_<Lastname>_<Company>_<Role>.tex --projects 3
    ```
    It compiles the file and prints `pages=<n> fill=<percent>`. The fill check needs these two
    lines just before `\end{document}`; add them when using the user's own template:
@@ -85,7 +85,7 @@ and still re-check any fact before it goes into a letter.
 
 ## Interview prep
 
-When the user has an interview (status `interview`), build `applications/<id>/interview.md`:
+When the user has an interview (status `interview`), build the job's application folder (`interview.md`):
 likely questions for that stage (HR, technical, hiring manager), a STAR answer for each drawn
 only from the profile, the user's questions for the interviewer, and 2–3 verified company
 details to mention. Offer a mock interview in the conversation with brief feedback after each

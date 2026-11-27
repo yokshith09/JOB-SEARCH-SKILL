@@ -384,7 +384,13 @@ def cmd_build(args):
     overfull = len(re.findall(r"^Overfull \\hbox", logtext, flags=re.M))
     print(f"pages={page_count} fill={fill_pct} overfull_lines={overfull} engine={name}")
     print(f"pdf={tex.with_suffix('.pdf')}")
-    ok = page_count == 1 and isinstance(fill_pct, int) and fill_pct >= args.min_fill
+    # count project headings (lines starting with \textbf{) inside the PROJECTS section
+    src = tex.read_text(encoding="utf-8", errors="replace")
+    sec = re.search(r"\\section\*?\{PROJECTS\}(.*?)(?=\\section|\\end\{document\})", src, re.S)
+    projects = len(re.findall(r"^\s*\\textbf\{", sec.group(1), re.M)) if sec else 0
+    print(f"projects={projects} (required {args.projects or 'any'})")
+    ok = (page_count == 1 and isinstance(fill_pct, int) and fill_pct >= args.min_fill
+          and (not args.projects or projects == args.projects))
     print("RESULT: OK" if ok else "RESULT: NEEDS WORK")
     log("build", tex=str(tex), pages=page_count, fill=fill_pct, ok=ok)
     sys.exit(0 if ok else 2)
@@ -460,14 +466,30 @@ def cmd_notify(args):
 # ---------- local dashboard ----------
 
 def app_folder(jid):
-    # folders are "<id>" or "<id>-<Company>-<Role>"
+    # "<id>", "<id>-<Company>-<Role>", or inside a day folder "<YYYY-MM-DD>-<Day>/"
     apps = HOME / "applications"
     if not apps.is_dir():
         return None
-    for p in apps.iterdir():
+    for p in sorted(apps.glob("*"), reverse=True) + sorted(apps.glob("*/*"), reverse=True):
         if p.is_dir() and (p.name == str(jid) or p.name.startswith(f"{jid}-")):
             return p
     return None
+
+
+def clean_part(s):
+    return re.sub(r"_+", "_", re.sub(r"[^A-Za-z0-9]+", "_", s or "")).strip("_")
+
+
+def cmd_appdir(args):
+    """Create today's application folder: applications/<YYYY-MM-DD>-<Day>/<id>-<Company>-<Role>/."""
+    import datetime as dt
+    today = dt.date.today()
+    day = HOME / "applications" / f"{today.isoformat()}-{today.strftime('%A')}"
+    folder = day / f"{args.id}-{clean_part(args.company)}-{clean_part(args.role)}"
+    folder.mkdir(parents=True, exist_ok=True)
+    stem = "_".join(x for x in (clean_part(args.name), clean_part(args.company), clean_part(args.role)) if x)
+    print(f"folder={folder}")
+    print(f"resume={folder / (stem + '.tex')}")
 
 
 def dashboard_data():
@@ -696,9 +718,17 @@ def main():
     s.add_argument("--out")
     s.set_defaults(fn=cmd_export)
 
+    s = sub.add_parser("appdir", help="create today's dated folder for an application")
+    s.add_argument("id")
+    s.add_argument("--company", required=True)
+    s.add_argument("--role", required=True)
+    s.add_argument("--name", default="", help="Firstname_Lastname for the file name")
+    s.set_defaults(fn=cmd_appdir)
+
     s = sub.add_parser("build", help="compile a resume and check pages and fill")
     s.add_argument("tex")
     s.add_argument("--min-fill", type=int, default=90)
+    s.add_argument("--projects", type=int, default=3, help="required project count, 0 = any")
     s.set_defaults(fn=cmd_build)
 
     s = sub.add_parser("notify", help="send a message to the enabled channels")
