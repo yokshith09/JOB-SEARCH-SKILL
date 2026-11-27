@@ -181,7 +181,15 @@ For each approved job, follow `references/resume.md`:
    `context/github-repos.md`. For a repo that's new or changed and relevant to this job, read
    its README and ask the user what their part was before using it.
 1. Re-read the posting and pull out requirements, responsibilities and key terms.
-2. Pick the most relevant projects, experience and skills from `profile.md`. Never add a skill,
+2. Pick the projects, experience and skills from `profile.md`. **Project choice is fixed by the
+   user's rules, not your judgement:**
+   - Number of projects = the number in the user's newest template in `templates/` (count its
+     project entries), unless `context/resume-rules.md` sets a number. Never add an extra one.
+   - If `context/resume-rules.md` has a role → project table, classify the job into one row
+     (say which row and why) and use exactly those projects. Only if no row fits, pick the
+     closest ones yourself and tell the user.
+   - If the page is under 90% full, add bullets to the chosen projects, not another project.
+   Never add a skill, Never add a skill,
    metric, date, title or result that isn't in the profile.
 3. Write `applications/<id>/resume.tex` from the user's newest template in
    `~/.job-hunter/templates/` (edit content only; keep their margins, font size, packages,

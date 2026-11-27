@@ -14,7 +14,7 @@
 1. **Read the posting.** List must-have skills, nice-to-haves, main responsibilities, and the exact
    terms they use (e.g. "REST APIs", "PyTorch", "CI/CD").
 2. **Choose content.** From the profile, pick:
-   - the 2–4 projects or roles closest to the main responsibilities;
+   - the projects set by the user's rules (count from their template, choice from the role table in `context/resume-rules.md`), else the 3 closest to the main responsibilities;
    - skills that appear in the posting first, then other strong ones;
    - education with GPA only if the profile says to include it.
    Drop anything unrelated rather than squeezing it in.
@@ -45,7 +45,7 @@
    ```
    - `pages > 1`: cut the weakest bullet, shorten long bullets, or tighten spacing slightly
      (`\vspace`, list `itemsep`) and rebuild.
-   - `fill < 90`: add the next most relevant bullet, project or skill line from the profile.
+   - `fill < 90`: add the next most relevant bullet or skill line from the profile (not an extra project).
      Don't pad with filler.
    - Compile error: read the log excerpt it prints, fix the source and rebuild. Escape
      `& % $ # _ { } ~ ^ \` in text.
